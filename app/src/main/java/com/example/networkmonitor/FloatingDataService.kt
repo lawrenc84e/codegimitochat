@@ -31,7 +31,7 @@ class FloatingDataService : Service() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
         floatingView = ImageView(this).apply {
-            setImageResource(android.R.drawable.stat_sys_data_fully)
+            setImageResource(android.R.drawable.ic_menu_info_details)
 
             setOnClickListener {
                 handleTripleClick()
