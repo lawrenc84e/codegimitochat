@@ -1,8 +1,12 @@
 package com.example.networkmonitor
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
+import android.os.Build
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
@@ -27,6 +31,7 @@ class FloatingDataService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        startAsForegroundService()
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
 
@@ -52,6 +57,35 @@ class FloatingDataService : Service() {
 
         floatingView?.let {
             windowManager?.addView(it, layoutParams)
+        }
+    }
+
+    private fun startAsForegroundService() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channelId = "network_monitor_service"
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = NotificationChannel(
+                channelId,
+                "Network Monitor",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            manager.createNotificationChannel(channel)
+
+            val notification = Notification.Builder(this, channelId)
+                .setContentTitle("Network Monitor")
+                .setContentText("العرض العائم يعمل")
+                .setSmallIcon(android.R.drawable.ic_menu_info_details)
+                .build()
+
+            startForeground(1, notification)
+        } else {
+            @Suppress("DEPRECATION")
+            val notification = Notification.Builder(this)
+                .setContentTitle("Network Monitor")
+                .setContentText("Floating overlay is active")
+                .setSmallIcon(android.R.drawable.ic_menu_info_details)
+                .build()
+            startForeground(1, notification)
         }
     }
 
